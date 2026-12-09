@@ -104,14 +104,14 @@ public class PostRenderExtension : Extension
         ScriptFiles.Add("assets/pro_post.js");
 
         T2IParamTypes.ConcatDropdownValsClean(ref LutModels,
-            [.. Directory.EnumerateFiles(path, "*.cube", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(path, f))]
+            [.. Directory.EnumerateFiles(path, "*.cube", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(path, f).Replace('\\', '/'))]
         );
 
         ComfyUIBackendExtension.RawObjectInfoParsers.Add(rawObjectInfo =>
         {
             if (rawObjectInfo.TryGetValue("ProPostApplyLUT", out JToken lutNode))
             {
-                T2IParamTypes.ConcatDropdownValsClean(ref LutModels, lutNode["input"]["required"]["lut_name"][0].Select(m => $"{m}"));
+                T2IParamTypes.ConcatDropdownValsClean(ref LutModels, lutNode["input"]["required"]["lut_name"][0].Select(m => $"{m}".Replace('\\', '/')));
             }
         });
 
@@ -520,7 +520,7 @@ public class PostRenderExtension : Extension
                 string lutNode = g.CreateNode(NodeNameLut, new JObject
                 {
                     ["image"] = g.FinalImageOut,
-                    ["lut_name"] = lName,
+                    ["lut_name"] = lName.Replace('\\', '/').Replace("/", g.ModelFolderFormat ?? $"{Path.DirectorySeparatorChar}"),
                     ["log"] = g.UserInput.Get(LutLogSpace),
                     ["strength"] = g.UserInput.Get(LutStrength),
                 });
